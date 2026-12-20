@@ -1,7 +1,7 @@
 ''' Pydantic request/response schemas '''
 
-from pydantic import BaseModel, ConfigDict, EmailStr
-from typing import List, Optional
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, PositiveInt
+from typing import List, Literal, Optional
 
 
 class SkillBase(BaseModel):
@@ -66,6 +66,47 @@ class ProjectRead(ProjectBase):
     image_url: Optional[str] = None
     gallery_images: List[ProjectGalleryImageRead] = []
     model_config = ConfigDict(from_attributes=True)
+
+
+class RoboticsContent(BaseModel):
+    intro_title: str = Field(default="", max_length=200)
+    intro_summary: str = Field(default="", max_length=2000)
+    research_title: str = Field(default="", max_length=200)
+    research_body: str = Field(default="", max_length=100_000)
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RoboticsUpdate(RoboticsContent):
+    project_ids: list[PositiveInt]
+
+
+class ProjectOption(BaseModel):
+    id: int
+    name: str
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RoboticsProjectCard(ProjectOption):
+    description: str | None
+    is_completed: bool
+    skills: list[SkillRead]
+    image_url: str | None
+
+
+class RoboticsRead(RoboticsContent):
+    projects: list[RoboticsProjectCard] = Field(default_factory=list)
+    resume_url: str | None = None
+
+
+class RoboticsEditorRead(RoboticsUpdate):
+    project_options: list[ProjectOption]
+
+
+ResumeKind = Literal["general", "robotics"]
+
+
+class ResumeRead(BaseModel):
+    url: str | None = None
 
 class LearningBase(BaseModel):
     title: str

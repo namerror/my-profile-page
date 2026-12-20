@@ -1,5 +1,6 @@
 import ProjectCarousel from "./components/ProjectCarousel";
 import GitHubContributionCalendar from "./components/GitHubContributionCalendar";
+import HomeResumeLink from "./components/HomeResumeLink";
 import RoleRotator from "./components/RoleRotator";
 import TiltSection from "./components/TiltSection";
 import Link from 'next/link'; // Import Link from next/link
@@ -184,6 +185,7 @@ async function HomePageContent() {
         <p className="mt-3 mb-3 animate-[fadeIn_2s_ease-in-out_0.9s_both]">Welcome to my profile page</p>
         <RoleRotator skills={skills} categories={categories} />
         <div className="lg:hidden md:hidden animate-[fadeIn_2s_ease-in-out_1.8s_both]">Student • Developer • Artist</div>
+        <HomeResumeLink />
       </TiltSection>
       {/* Project Snapshot Section */}
       <section id="projects" className="relative overflow-hidden scroll-mt-24 p-6 bg-white rounded-xl ring-1 ring-gray-300/50 shadow-md ">

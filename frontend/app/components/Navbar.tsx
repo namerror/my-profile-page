@@ -20,12 +20,15 @@ export default function Navbar() {
           </div>
 
           {/* Navigation Links - Desktop */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden md:flex items-center space-x-5 lg:space-x-8">
             <Link href="/" className="text-gray-700 hover:text-gray-900 transition-colors">
               Home
             </Link>
             <Link href="/#projects" className="text-gray-700 hover:text-gray-900 transition-colors">
               Projects
+            </Link>
+            <Link href="/robotics" className="text-gray-700 hover:text-gray-900 transition-colors">
+              Robotics
             </Link>
             <Link href="/activities" className="text-gray-700 hover:text-gray-900 transition-colors">
               Activities
