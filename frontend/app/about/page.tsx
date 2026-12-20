@@ -1,21 +1,4 @@
-import { div } from "framer-motion/client";
-import rehypeSanitize from "rehype-sanitize";
-import rehypeStringify from "rehype-stringify";
-import remarkGfm from "remark-gfm";
-import remarkParse from "remark-parse";
-import remarkRehype from "remark-rehype";
-import { unified } from "unified";
-
-async function markdownToHtml(markdown: string): Promise<string> {
-    const result = await unified()
-        .use(remarkParse)
-        .use(remarkGfm)
-        .use(remarkRehype)
-        .use(rehypeSanitize)
-        .use(rehypeStringify)
-        .process(markdown);
-    return String(result);
-}
+import { markdownToHtml } from "../lib/markdown";
 
 export default async function AboutPage() {
     const aboutMarkdown = `

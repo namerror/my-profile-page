@@ -138,8 +138,13 @@ Create a `.env.local` file in the `frontend/` directory:
 # API URL
 NEXT_PUBLIC_API_URL=http://localhost:8000
 
-# [PLACEHOLDER: Add any other frontend environment variables]
+# Server-only credential for robot models and project gallery uploads
+BLOB_READ_WRITE_TOKEN=your_vercel_blob_read_write_token
 ```
+
+Next.js does not load `backend/.env`. Configure the Blob token separately in
+`frontend/.env.local` and restart the frontend dev server after changing it.
+Keep the token server-only and never use a `NEXT_PUBLIC_` prefix for it.
 
 ### Running Locally
 
@@ -287,6 +292,7 @@ The frontend is optimized for deployment on Vercel:
 2. Import your repository in [Vercel](https://vercel.com)
 3. Configure environment variables:
    - `NEXT_PUBLIC_API_URL`: Your backend API URL
+   - `BLOB_READ_WRITE_TOKEN` for the frontend project’s public Blob store
 4. Deploy!
 
 Alternatively, you can deploy using the Vercel CLI:

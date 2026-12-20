@@ -28,7 +28,3 @@ This project is a reusable portfolio generator built as a monorepo with a Next.j
 - Do not touch `backend/alembic.ini` or any files in `backend/alembic/versions/`.
 - Do not touch `backend/vercel.json`.
 - Do not modify `frontend/app/package-lock.json` or `backend/requirements.txt` without explicit permission.
-
-## Agent Logging
-- Log after every session in `docs/agent-logs/`.
-- Follow `docs/agent-logs/README.md`.

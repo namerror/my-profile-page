@@ -1,9 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ProjectRead } from "../page";
+import type { ProjectRead } from "../page";
 
-type ProjectCardProps = ProjectRead & {
+export type ProjectCardData = Pick<ProjectRead, "id" | "name" | "is_completed" | "skills" | "image_url"> & {
+  description: string | null;
+};
+
+type ProjectCardProps = ProjectCardData & {
   featured?: boolean;
 }
 

@@ -1,8 +1,8 @@
 ''' DB CRUD helpers (create/read/update/delete)'''
 
 from unicodedata import name
-from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
 from . import models_db, schemas
 
 def get_project(db: Session, project_id: int):
@@ -10,6 +10,58 @@ def get_project(db: Session, project_id: int):
 
 def list_projects(db: Session, skip: int = 0, limit: int = 100):
     return db.query(models_db.Project).offset(skip).limit(limit).all()
+
+
+def get_robotics_page(db: Session):
+    return db.get(
+        models_db.RoboticsPage,
+        1,
+        options=[
+            selectinload(models_db.RoboticsPage.projects).selectinload(models_db.Project.skills)
+        ],
+    )
+
+
+def list_project_options(db: Session):
+    project = models_db.Project
+    return db.execute(select(project.id, project.name).order_by(func.lower(project.name), project.id)).all()
+
+
+def save_robotics_page(db: Session, settings: schemas.RoboticsUpdate):
+    page = db.get(models_db.RoboticsPage, 1, with_for_update=True)
+    project_ids = set(settings.project_ids)
+    projects = db.scalars(
+        select(models_db.Project).where(models_db.Project.id.in_(project_ids))
+    ).all() if project_ids else []
+    if len(projects) != len(project_ids):
+        raise ValueError("A selected project no longer exists. Reload the project list and try again.")
+
+    if page is None:
+        page = models_db.RoboticsPage(id=1)
+        db.add(page)
+    for field, value in settings.model_dump(exclude={"project_ids"}).items():
+        setattr(page, field, value.strip() if field != "research_body" else value)
+    page.projects = projects
+    db.commit()
+    return page
+
+
+def get_resume_url(db: Session, kind: schemas.ResumeKind) -> str | None:
+    document = db.get(models_db.ResumeDocument, kind)
+    return document.url if document else None
+
+
+def replace_resume_url(db: Session, kind: schemas.ResumeKind, url: str | None) -> str | None:
+    document = db.get(models_db.ResumeDocument, kind, with_for_update=True)
+    if document is None:
+        if url is not None:
+            db.add(models_db.ResumeDocument(kind=kind, url=url))
+        previous_url = None
+    else:
+        previous_url = document.url
+        document.url = url
+    db.commit()
+    return previous_url
 
 def list_skills(db: Session, skip: int = 0, limit: int = 100):
     return db.query(models_db.Skill).offset(skip).limit(limit).all()

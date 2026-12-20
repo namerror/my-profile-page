@@ -3,6 +3,8 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Manager from './Manager';
+import ResumeManager from './managers/ResumeManager';
+import RoboticsManager from './managers/RoboticsManager';
 import {
   categoryConfig,
   createSkillConfig,
@@ -17,7 +19,7 @@ import {
 export default function AdminDashboard() {
   const router = useRouter();
   const [ok, setOk] = useState(false);
-  const [activeTab, setActiveTab] = useState<'projects' | 'skills' | 'learnings' | 'categories' | 'activities' | 'user'>('projects');
+  const [activeTab, setActiveTab] = useState<'projects' | 'skills' | 'learnings' | 'categories' | 'activities' | 'user' | 'robotics'>('projects');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const { skills, fetchSkills } = useSkillsData();
@@ -44,6 +46,7 @@ export default function AdminDashboard() {
 
   const navItems = [
     { id: 'projects' as const, label: 'Projects' },
+    { id: 'robotics' as const, label: 'Robotics' },
     { id: 'skills' as const, label: 'Skills' },
     { id: 'learnings' as const, label: 'Learnings' },
     { id: 'categories' as const, label: 'Categories' },
@@ -168,11 +171,17 @@ export default function AdminDashboard() {
           </div>
 
           {activeTab === 'projects' && <Manager config={projectConfig} />}
+          {activeTab === 'robotics' && <RoboticsManager />}
           {activeTab === 'skills' && <Manager config={skillConfig} />}
           {activeTab === 'learnings' && <Manager config={learningConfig} />}
           {activeTab === 'categories' && <Manager config={categoryConfig} />}
           {activeTab === 'activities' && <Manager config={activityConfig} />}
-          {activeTab === 'user' && <Manager config={userConfig} />}
+          {activeTab === 'user' && (
+            <div className="space-y-6">
+              <Manager config={userConfig} />
+              <ResumeManager kind="general" />
+            </div>
+          )}
         </div>
       </div>
     </main>

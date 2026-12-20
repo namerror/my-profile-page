@@ -1,7 +1,7 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .api import projects, skills, auth, learnings, contact, categories, activities, user
+from .api import projects, skills, auth, learnings, contact, categories, activities, user, robotics, resumes
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -29,6 +29,8 @@ app.include_router(contact.router)
 app.include_router(categories.router)
 app.include_router(activities.router)
 app.include_router(user.router)
+app.include_router(robotics.router)
+app.include_router(resumes.router)
 
 @app.get("/")
 def read_root():

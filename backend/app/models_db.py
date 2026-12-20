@@ -1,6 +1,6 @@
 ''' SQL Alchemy ORM models '''
 
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, Table, Text
+from sqlalchemy import CheckConstraint, Column, Integer, String, Boolean, ForeignKey, Table, Text
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from .db.base import Base
 
@@ -98,3 +98,35 @@ class User(Base):
     github_url: Mapped[str] = mapped_column(String, nullable=True)
     personal_website: Mapped[str] = mapped_column(String, nullable=True)
     description: Mapped[str] = mapped_column(Text, nullable=True)
+
+
+robotics_page_project = Table(
+    "robotics_page_projects",
+    Base.metadata,
+    Column("page_id", ForeignKey("robotics_page.id", ondelete="CASCADE"), primary_key=True),
+    Column("project_id", ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class RoboticsPage(Base):
+    __tablename__ = "robotics_page"
+    __table_args__ = (CheckConstraint("id = 1", name="ck_robotics_page_singleton"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    intro_title: Mapped[str] = mapped_column(String(200))
+    intro_summary: Mapped[str] = mapped_column(Text)
+    research_title: Mapped[str] = mapped_column(String(200))
+    research_body: Mapped[str] = mapped_column(Text)
+    projects: Mapped[list[Project]] = relationship(
+        secondary=robotics_page_project, backref="robotics_pages"
+    )
+
+
+class ResumeDocument(Base):
+    __tablename__ = "resume_documents"
+    __table_args__ = (
+        CheckConstraint("kind IN ('general', 'robotics')", name="ck_resume_document_kind"),
+    )
+
+    kind: Mapped[str] = mapped_column(String(16), primary_key=True)
+    url: Mapped[str | None] = mapped_column(Text)
