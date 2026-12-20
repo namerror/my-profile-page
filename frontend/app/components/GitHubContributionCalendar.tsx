@@ -267,11 +267,11 @@ export default function GitHubContributionCalendar() {
   return (
     <section
       id="github-contributions"
-      className="mb-16 bg-[#fafafa] p-6 rounded-xl shadow-md"
+      className="site-width contribution-panel"
     >
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-semibold">GitHub Contributions</h2>
+          <h2 className="section-title">GitHub Contributions</h2>
           <p className="mt-2 text-sm text-gray-600">
             Recent contribution activity from GitHub.
           </p>

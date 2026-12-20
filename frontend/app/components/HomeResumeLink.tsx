@@ -28,5 +28,5 @@ export default function HomeResumeLink() {
     return () => controller.abort();
   }, []);
 
-  return url && <div className="mt-5"><ResumeLink href={url}>View résumé</ResumeLink></div>;
+  return url && <div><ResumeLink href={url}>View résumé</ResumeLink></div>;
 }

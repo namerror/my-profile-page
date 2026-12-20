@@ -4,19 +4,17 @@ import { useRef, MouseEvent, useState, useEffect } from 'react';
 
 export default function TiltSection({ children }: { children: React.ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [isDesktop, setIsDesktop] = useState<boolean>(true);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
-    // Check if device is desktop (not touch-enabled)
-    const isTouchDevice = () => {
-      return (
-        (typeof window !== 'undefined' &&
-          ('ontouchstart' in window ||
-            (navigator.maxTouchPoints && navigator.maxTouchPoints > 0)))
-      );
-    };
-    
-    setIsDesktop(!isTouchDevice());
+    const motion = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 961px)');
+    function update() {
+      setIsDesktop(motion.matches);
+      if (!motion.matches && sectionRef.current) sectionRef.current.style.transform = '';
+    }
+    update();
+    motion.addEventListener('change', update);
+    return () => motion.removeEventListener('change', update);
   }, []);
 
   const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
@@ -29,8 +27,8 @@ export default function TiltSection({ children }: { children: React.ReactNode })
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rotateX = ((y - centerY) / centerY) * -5; // Max 7deg tilt
-    const rotateY = ((x - centerX) / centerX) * 5;
+    const rotateX = ((y - centerY) / centerY) * -1.5;
+    const rotateY = ((x - centerX) / centerX) * 1.5;
 
     sectionRef.current.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
   };
@@ -43,7 +41,7 @@ export default function TiltSection({ children }: { children: React.ReactNode })
   return (
     <section
       ref={sectionRef}
-      className="px-12 py-16 text-center transition-transform duration-200 ease-out"
+      className="profile-grid site-width motion-safe:transition-transform duration-200 ease-out"
       onMouseMove={isDesktop ? handleMouseMove : undefined}
       onMouseLeave={isDesktop ? handleMouseLeave : undefined}
       style={{ transformStyle: 'preserve-3d' }}

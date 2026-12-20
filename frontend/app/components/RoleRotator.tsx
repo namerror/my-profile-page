@@ -1,10 +1,8 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { CategoryRead, SkillRead } from '../page';
-import { div } from 'framer-motion/client';
+import type { CategoryRead, SkillRead } from '../page';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const ROLES = ['Student', "Engineer", "Researcher"];
 
 interface RoleRotatorProps {
@@ -28,11 +26,12 @@ export default function RoleRotator({ skills, categories }: RoleRotatorProps) {
       map.get(skill.category_id)!.push(skill);
     });
     return map;
-  }, [sorted_skills, categories]);
+  }, [sorted_skills]);
 
   useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const interval = setInterval(() => {
-      if (!hovered) {
+      if (!hovered && !motion.matches) {
         setCurrentRoleIndex((prev) => (prev + 1) % ROLES.length);
       }
     }, 5000);
@@ -42,30 +41,19 @@ export default function RoleRotator({ skills, categories }: RoleRotatorProps) {
   const currentRole = ROLES[currentRoleIndex];
 
   return (
-    <div className="animate-[fadeIn_2s_ease-in-out_1.8s_both] hidden sm:block min-h-[200px]">
-      {/* Rotating Box */}
-        <div className='text-center mt-4 cursor-default select-none' onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+    <div className="roles hidden sm:block" onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)} onFocus={() => setHovered(true)} onBlur={() => setHovered(false)}>
+      <div className="role-switch">
         {ROLES.map((role, index) => (
-            <div key={role} className='inline' onMouseEnter={() => setCurrentRoleIndex(index)}>
-            <span
-            className={`px-2 py-1 rounded border text-lg md:text-xl lg:text-2xl transition-all duration-500 ${
-                index === currentRoleIndex
-                ? 'border-black'
-                : 'border-transparent'
-            }`}
-            >
+          <button key={role} aria-pressed={index === currentRoleIndex}
+            onMouseEnter={() => setCurrentRoleIndex(index)} onClick={() => setCurrentRoleIndex(index)}>
             {role}
-            </span>
-            {index < ROLES.length - 1 && <span> • </span>}
-            </div>
+          </button>
         ))}
-        </div>
-      {/* Content Tab */}
-      <div className="mt-4 px-4 py-3 bg-gray-100 rounded-lg border-l-4 border-black min-h-[60px] flex items-center transition-all duration-500 select-none"
-      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-      >
+      </div>
+      <div className="role-info" key={currentRole}>
         {currentRole === 'Student' && (
-          <div className="w-full text-center text-gray-800">
+          <div className="w-full text-slate-700">
             <p>BSc Computer Science - University of Massachusetts Amherst (2024 - 2028)</p>
             <p className="mt-2">
               Relevant course work: Object Oriented Programming, Data Structures and Algorithms, C, Multivariate Calculus, Linear Algebra, Computer Systems, Discrete Math, Statistics, Hardware Computing, Database, Distributed Systems, Machine Learning, Simulation, Programming Methodology
@@ -76,15 +64,15 @@ export default function RoleRotator({ skills, categories }: RoleRotatorProps) {
         {currentRole === 'Engineer' && (
           <div className="w-full">
             {categories.map(cat => (
-              <div key={cat.id} className='flex items-center gap-2 mb-2'>
-                <span className="px-2 py-1 bg-gray-200 rounded text-sm whitespace-nowrap">
+              <div key={cat.id} className='flex flex-wrap items-center gap-2 mb-2'>
+                <span className="px-2 py-1 text-red-800 font-semibold text-sm">
                   {cat.name}
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {(skillsByCategory.get(cat.id) || []).map(skill => (
                     <span
                       key={skill.id}
-                      className="px-2 py-1 bg-gray-300 rounded-full text-sm"
+                      className="px-2 py-1 bg-slate-100 text-sm"
                     >
                       {skill.name}
                     </span>
@@ -96,8 +84,8 @@ export default function RoleRotator({ skills, categories }: RoleRotatorProps) {
         )}
 
         {currentRole === 'Researcher' && (
-          <div className="w-full text-center text-gray-800">
-            <p>Robotics Resarch: Dynamic and Autonomous Robotic Systems Lab @UMass Amherst</p>
+          <div className="w-full text-slate-700">
+            <p>Robotics Research: Dynamic and Autonomous Robotic Systems Lab @UMass Amherst</p>
             <p>Quantum Information: Krastanov Lab @UMass Amherst</p>
           </div>
         )}

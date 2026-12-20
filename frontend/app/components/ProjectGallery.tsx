@@ -83,7 +83,7 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
             key={image.id}
             type="button"
             onClick={() => setActiveIndex(index)}
-            className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-gray-200 bg-gray-100 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2"
+            className="group relative aspect-[4/3] overflow-hidden rounded-tl-xl rounded-br-xl border border-slate-200 bg-slate-100 transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--signal)] focus:ring-offset-2"
             aria-label={`Open project photo ${index + 1}`}
           >
             <Image
@@ -92,7 +92,7 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
               fill
               sizes="(min-width: 768px) 33vw, 50vw"
               unoptimized
-              className="object-cover transition duration-300 group-hover:scale-105"
+              className="object-cover transition duration-300 group-hover:scale-105 motion-reduce:transform-none"
             />
             <span className="absolute inset-0 bg-black/0 transition group-hover:bg-black/10" />
           </button>
@@ -101,7 +101,7 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
 
       {activeImage && (
         <div
-          className="fixed inset-0 z-50 bg-[#131313]/95 px-4 py-4 text-white md:px-8"
+          className="fixed inset-0 z-[60] bg-[#17212b]/95 px-4 py-4 text-white md:px-8"
           role="dialog"
           aria-modal="true"
           aria-label="Project photo viewer"

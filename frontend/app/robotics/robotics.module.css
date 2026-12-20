@@ -1,9 +1,8 @@
 .page {
-  --red: #e11731;
+  --red: var(--signal);
   --line: #cbd5df;
-  margin-top: -4rem;
   background: #fff;
-  color: #111a26;
+  color: var(--foreground);
   overflow-wrap: anywhere;
 }
 
@@ -29,15 +28,6 @@
   letter-spacing: .09em;
 }
 
-.label::before {
-  content: "";
-  width: 29px;
-  height: 14px;
-  transform: skew(-28deg);
-  margin-left: 4px;
-  background: repeating-linear-gradient(90deg, var(--red) 0 6px, transparent 6px 11px);
-}
-
 .page h1, .page section > h2, .research > div:first-child > h2, .details h3 {
   font-weight: 700;
   text-wrap: balance;
@@ -46,7 +36,7 @@
 .hero h1 {
   font-size: clamp(4rem, 8.8vw, 7.7rem);
   line-height: .98;
-  letter-spacing: -.08em;
+  letter-spacing: -.065em;
   margin: 1.5rem 0;
 }
 

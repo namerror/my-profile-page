@@ -49,22 +49,24 @@ export default function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium">Username</label>
+        <label htmlFor="username" className="block text-sm font-medium">Username</label>
         <input
+          id="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="mt-1 block w-full border p-2"
+          className="form-field"
           required
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium">Password</label>
+        <label htmlFor="password" className="block text-sm font-medium">Password</label>
         <input
+          id="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1 block w-full border p-2"
+          className="form-field"
           required
         />
       </div>
@@ -74,7 +76,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="px-4 py-2 bg-blue-600 text-white rounded"
+        className="disabled:opacity-60"
       >
         {loading ? 'Signing in...' : 'Sign in'}
       </button>

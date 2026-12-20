@@ -5,42 +5,38 @@ import { useEffect, useRef } from 'react';
 
 export default function ScrollEffect({ children }: { children: React.ReactNode }) {
   const profileRef = useRef<HTMLDivElement>(null);
-  const projectRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 960px)');
     const handleScroll = () => {
-      if (!profileRef.current || !projectRef.current) return;
+      if (!profileRef.current) return;
 
       const scrollY = window.scrollY;
       const profileHeight = profileRef.current.offsetHeight;
-      const scrollProgress = Math.min(scrollY / profileHeight, 1);
+      const scrollProgress = motion.matches ? 0 : Math.min(Math.max(scrollY / profileHeight, 0), 1);
 
-      // Zoom out effect on profile (scale from 1 to 0.8)
-      const scale = 1 - scrollProgress * 0.5;
+      const scale = 1 - scrollProgress * 0.06;
       profileRef.current.style.transform = `scale(${scale})`;
-      profileRef.current.style.opacity = `${1 - scrollProgress * 1}`; // Fade out profile
-
-      // Move project section up to cover profile
-      const translateY = -scrollProgress * 120;
-      projectRef.current.style.transform = `translateY(${translateY}px)`;
+      profileRef.current.style.opacity = `${1 - scrollProgress * .45}`;
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    motion.addEventListener('change', handleScroll);
+    handleScroll();
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      motion.removeEventListener('change', handleScroll);
+    };
   }, []);
 
+  const [profile, projects, ...rest] = React.Children.toArray(children);
   return (
     <>
-      <div ref={profileRef} className="sticky top-0 z-10 origin-center"
-        style={{ height: 'fit-content' }}>
-        {React.Children.toArray(children)[0] as React.ReactNode}
+      <div>
+        <div ref={profileRef} className="profile-stage z-10 origin-center">{profile}</div>
+        <div className="relative z-20">{projects}</div>
       </div>
-      <section ref={projectRef} className="relative z-20">
-        {React.Children.toArray(children)[1] as React.ReactNode}
-      </section>
-      <div className="relative z-30">
-        {React.Children.toArray(children).slice(2)}
-      </div>
+      {rest}
     </>
   );
 }

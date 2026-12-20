@@ -36,16 +36,18 @@ export default function ContactPage() {
         setErrorMessage(data.detail || 'Failed to send message');
         setStatus('error');
       }
-    } catch (error) {
+    } catch {
       setErrorMessage('Network error. Please try again.');
       setStatus('error');
     }
   };
 
   return (
-    <main className="max-w-3xl mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-6">Connect with Me</h1>
-      <p className='mt-2 mb-4 text-gray-500'>What would you like to say to me?</p>
+    <main className="split-page">
+      <header>
+        <h1 className="display-title">Connect <strong>with Me</strong></h1>
+        <p>What would you like to say to me?</p>
+      </header>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-gray-700">
@@ -57,7 +59,7 @@ export default function ContactPage() {
             id="name"
             value={formData.name}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="form-field"
             required
           />
         </div>
@@ -72,7 +74,7 @@ export default function ContactPage() {
             id="email"
             value={formData.email}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="form-field"
             required
           />
         </div>
@@ -86,7 +88,7 @@ export default function ContactPage() {
             id="message"
             value={formData.message}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="form-field"
             rows={5}
             required
           ></textarea>
@@ -95,12 +97,12 @@ export default function ContactPage() {
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="bg-[#2b2b2a] text-white hover:bg-[#fafafa] hover:text-black shadow-lg px-4 py-2 rounded-full hover:shadow-xl transition cursor-pointer"
+          className="disabled:opacity-60"
         >
           {status === 'loading' ? 'Sending...' : 'Send Message'}
         </button>
-          {status === 'error' && <span className="text-red-500 ml-2">{errorMessage}</span>}
-          {status === 'success' && <span className="text-green-500 ml-2">Message sent successfully!</span>}
+          {status === 'error' && <span role="alert" className="block text-red-700">{errorMessage}</span>}
+          {status === 'success' && <span role="status" className="block text-green-800">Message sent successfully!</span>}
       </form>
     </main>
   );
