@@ -29,7 +29,6 @@ This repo is a monorepo with a Next.js frontend and a FastAPI backend. Use this 
 - Keep diffs small and avoid large refactors without asking.
 - Match existing patterns in each app.
 - Ask for clarification if unsure about any aspect of the codebase or requirements before making changes.
-- Log changes after every session in `docs/agent-logs/` per `docs/agent-logs/README.md`.
 
 ## Do Not
 - Do not modify `frontend/app/package-lock.json` or `backend/requirements.txt` unless running package install commands, if a new package needs to be added, ask for permission.
