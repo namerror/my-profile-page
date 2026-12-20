@@ -1,4 +1,10 @@
-import ProjectCard from "../components/ProjectCard";
+import Image from "next/image";
+import Link from "next/link";
+import { FiArrowUpRight, FiArrowDown } from "react-icons/fi";
+import Arm from "./Arm";
+import Gallery from "./Gallery";
+import { listRobots } from "./listRobots";
+import styles from "./robotics.module.css";
 import ResumeLink from "../components/ResumeLink";
 import { markdownToHtml } from "../lib/markdown";
 import { API_URL, type RoboticsPageData } from "../lib/portfolioApi";
@@ -15,31 +21,66 @@ async function loadRobotics(): Promise<RoboticsPageData | null> {
 }
 
 export default async function RoboticsPage() {
-  const page = await loadRobotics();
+  const [page, robots] = await Promise.all([loadRobotics(), listRobots().catch(error => {
+    console.error("Robot gallery unavailable", error);
+    return [];
+  })]);
   const research = page?.research_body.trim() ? await markdownToHtml(page.research_body) : "";
 
+  const hasResearch = Boolean(page?.research_title || research);
+  const projects = page?.projects ?? [];
+  const projectNumber = robots.length ? 2 : 1;
   return (
-    <main className="mx-auto max-w-7xl space-y-12 px-6 py-12 sm:px-8 sm:py-16">
-      <header className="max-w-3xl space-y-4">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">{page?.intro_title || "Robotics"}</h1>
-        {page?.intro_summary && (
-          <p className="whitespace-pre-line text-lg leading-relaxed text-gray-700">{page.intro_summary}</p>
-        )}
-        {page?.resume_url && <ResumeLink href={page.resume_url}>View robotics résumé</ResumeLink>}
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <div>
+          <div className={styles.label}>Leon Long / Robotics</div>
+          <h1 className={(page?.intro_title.length ?? 0) > 12 ? styles.long : undefined}>
+            {page?.intro_title || "Robotics"}
+          </h1>
+          {page?.intro_summary && <p>{page.intro_summary}</p>}
+          {!page && <p>Robotics content is temporarily unavailable.</p>}
+          <div className={styles.actions}>
+            {page?.resume_url && <ResumeLink href={page.resume_url}>View robotics résumé</ResumeLink>}
+            {!!robots.length && <a href="#robots">Robots <FiArrowDown /></a>}
+            {!!projects.length && <a href="#robotics-projects">Projects <FiArrowDown /></a>}
+            {hasResearch && <a href="#robotics-research">Research <FiArrowDown /></a>}
+          </div>
+        </div>
+        <Arm />
       </header>
-      {!page && <p className="text-gray-600">Robotics content is temporarily unavailable.</p>}
-      {!!page?.projects.length && (
-        <section aria-labelledby="robotics-projects">
-          <h2 id="robotics-projects" className="mb-5 text-2xl font-semibold">Selected robotics projects</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {page.projects.map(project => <ProjectCard key={project.id} {...project} />)}
+      {!!robots.length && <Gallery robots={robots} />}
+
+      {!!projects.length && (
+        <section id="robotics-projects" aria-labelledby="projects-title">
+          <div className={styles.label}>0{projectNumber} / Projects</div>
+          <h2 id="projects-title">Selected robotics projects</h2>
+          <div className={styles.projects}>
+            {projects.map((project, index) => (
+              <Link key={project.id} href={`/projects/${project.id}`} className={styles.project}>
+                <div className={styles.photo}>
+                  {project.image_url ? (
+                    <Image src={project.image_url} alt="" fill sizes="(max-width: 740px) 100vw, 40vw" className="object-cover" />
+                  ) : <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>}
+                </div>
+                <div className={styles.details}>
+                  <div className={styles.status}>{project.is_completed ? "Completed" : "On-going"} <FiArrowUpRight /></div>
+                  <h3>{project.name}</h3>
+                  {project.description && <p className="line-clamp-5">{project.description}</p>}
+                  <ul>{project.skills.map((skill, i) => <li key={i}>{skill.name}</li>)}</ul>
+                </div>
+              </Link>
+            ))}
           </div>
         </section>
       )}
-      {(page?.research_title || research) && (
-        <section aria-labelledby="robotics-research" className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8">
-          <h2 id="robotics-research" className="text-2xl font-semibold">{page?.research_title || "Robotics research"}</h2>
-          {research && <div className="prose mt-4 max-w-3xl" dangerouslySetInnerHTML={{ __html: research }} />}
+      {hasResearch && (
+        <section id="robotics-research" aria-labelledby="research-title" className={styles.research}>
+          <div>
+            <div className={styles.label}>0{projects.length ? projectNumber + 1 : projectNumber} / Research</div>
+            <h2 id="research-title">{page?.research_title || "Robotics research"}</h2>
+          </div>
+          {research && <div className="prose prose-slate min-w-0 max-w-none" dangerouslySetInnerHTML={{ __html: research }} />}
         </section>
       )}
     </main>

@@ -84,6 +84,13 @@ export default function Navbar() {
               Projects
             </Link>
             <Link 
+              href="/robotics"
+              className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Robotics
+            </Link>
+            <Link
               href="/activities" 
               className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
               onClick={() => setIsMenuOpen(false)}

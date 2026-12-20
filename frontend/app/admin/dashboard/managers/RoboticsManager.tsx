@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { RoboticsEditorData, RoboticsSettings } from "@/app/lib/portfolioApi";
 import { portfolioRequest } from "./portfolioRequests";
 import ResumeManager from "./ResumeManager";
+import RobotManager from "./RobotManager";
 import { checkboxClass, inputClass, labelClass, textareaClass } from "./shared";
 
 const EDITOR_PATH = "/robotics/editor/";
@@ -153,6 +154,7 @@ export default function RoboticsManager() {
           </form>
         )}
       </section>
+      <RobotManager />
       <ResumeManager kind="robotics" />
     </div>
   );
