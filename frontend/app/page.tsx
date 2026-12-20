@@ -4,6 +4,7 @@ import HomeResumeLink from "./components/HomeResumeLink";
 import RoleRotator from "./components/RoleRotator";
 import TiltSection from "./components/TiltSection";
 import Link from 'next/link'; // Import Link from next/link
+import { FiArrowUpRight } from "react-icons/fi";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 import Image from "next/image";
 import ScrollEffect from "./components/ScrollEffect";
@@ -151,7 +152,7 @@ function HomeLoadingScreen() {
       aria-busy="true"
     >
       <div
-        className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-[#131313] motion-reduce:animate-none"
+        className="h-8 w-8 animate-spin border-4 border-red-100 border-t-[var(--signal)] border-r-[var(--signal)] motion-reduce:animate-none"
         aria-hidden="true"
       />
       <p className="text-base font-medium">Loading, please wait</p>
@@ -169,99 +170,101 @@ async function HomePageContent() {
   const featuredProjects = allProjects.filter((project) => project.featured);
   const completedProjects = allProjects.filter((project) => project.is_completed);
   return (
-    <main className="min-h-screen max-w-7xl mx-auto p-8">
-      <div className="flex justify-end">
-            <Link href="https://www.linkedin.com/in/leon-long-89a595317/" className="ml-4" target="_blank" rel="noopener noreferrer">
-              <FaLinkedin size={24} />
-            </Link> 
-            <Link href="https://github.com/namerror/" className="ml-4" target="_blank" rel="noopener noreferrer">
-              <FaGithub size={24} />
-            </Link>
-      </div>
+    <main className="home">
       <ScrollEffect>
-      {/* Placeholder for Profile */}
-      <TiltSection>
-        <h1 className="text-4xl md:text-6xl lg:text-9xl font-bold mb-2 animate-[slideInTop_2s_ease-in-out]">Leon Long</h1>
-        <p className="mt-3 mb-3 animate-[fadeIn_2s_ease-in-out_0.9s_both]">Welcome to my profile page</p>
-        <RoleRotator skills={skills} categories={categories} />
-        <div className="lg:hidden md:hidden animate-[fadeIn_2s_ease-in-out_1.8s_both]">Student • Developer • Artist</div>
-        <HomeResumeLink />
-      </TiltSection>
-      {/* Project Snapshot Section */}
-      <section id="projects" className="relative overflow-hidden scroll-mt-24 p-6 bg-white rounded-xl ring-1 ring-gray-300/50 shadow-md ">
-        <Image 
-          src="/white_glass.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-black/80" />
-        <section className="relative z-10">
-          <h2 className="text-3xl font-bold mb-8 text-[#fafafa] text-center">Projects</h2>
-
-          <div className="mb-12">
-            <h3 className="text-xl font-semibold mb-4 text-[#fafafa] pb-2 text-center">Featured</h3>
-            <ProjectCarousel projects={featuredProjects} featured />
+        <TiltSection>
+          <div className="identity">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <p className="eyebrow">Welcome to my profile page</p>
+              <Link href="/robotics" className="robotics-link">
+                Explore Robotics <FiArrowUpRight aria-hidden="true" size={17} />
+              </Link>
+            </div>
+            <h1>Leon <strong>Long</strong></h1>
+            <div className="profile-actions">
+              <HomeResumeLink />
+              <Link href="https://www.linkedin.com/in/leon-long-89a595317/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
+                <FaLinkedin size={22} />
+              </Link>
+              <Link href="https://github.com/namerror/" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+                <FaGithub size={22} />
+              </Link>
+            </div>
           </div>
+          <RoleRotator skills={skills} categories={categories} />
+          <div className="sm:hidden text-sm">Student • Developer • Artist</div>
+        </TiltSection>
+        <section id="projects" className="project-field scroll-mt-16">
+          <Image
+            src="/white_glass.webp"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div className="facets" aria-hidden="true" />
+          <section className="site-width relative z-10">
+            <h2 className="section-title mb-8">Projects</h2>
 
-          <div>
-            <h3 className="text-xl font-semibold mb-4 text-[#fafafa] pb-2 text-center">Completed</h3>
-            <ProjectCarousel projects={completedProjects}/>
+            <div className="mb-12">
+              <h3 className="collection-title">Featured</h3>
+              <ProjectCarousel projects={featuredProjects} featured />
+            </div>
+
+            <div>
+              <h3 className="collection-title">Completed</h3>
+              <ProjectCarousel projects={completedProjects}/>
+            </div>
+          </section>
+        </section>
+        <GitHubContributionCalendar />
+        <section className="learning site-width">
+          <h2 className="section-title mb-8">Learning</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {learnings.map((learning) => (
+              <a
+                key={learning.id}
+                href={learning.url || '#'}
+                target={learning.url ? "_blank" : undefined}
+                rel={learning.url ? "noopener noreferrer" : undefined}
+                className={`learning-item ${
+                  learning.url ? 'cursor-pointer' : 'cursor-default'
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <h3 className="text-lg font-semibold">{learning.title}</h3>
+                  <span
+                    className={`text-xs px-2 py-1 rounded ${
+                      learning.is_completed
+                        ? 'bg-red-50 text-red-800'
+                        : 'bg-[var(--ink)] text-white'
+                    }`}
+                  >
+                    {learning.is_completed ? 'Completed' : 'Ongoing'}
+                  </span>
+                </div>
+                <p className="text-gray-700 mb-3">{learning.description}</p>
+                {learning.skills && learning.skills.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {learning.skills.map((skill) => (
+                      <span
+                        key={skill.id}
+                        className="text-xs px-2 py-1 bg-slate-100 text-slate-700"
+                      >
+                        {skill.name}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </a>
+            ))}
           </div>
         </section>
-      </section>
-      <GitHubContributionCalendar />
-      {/* Learning Section */}
-      <section className="mb-16 bg-[#fafafa] p-6 rounded-xl shadow-md">
-        <h2 className="text-2xl font-semibold mb-6">Learning</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {learnings.map((learning) => (
-            <a
-              key={learning.id}
-              href={learning.url || '#'}
-              target={learning.url ? "_blank" : undefined}
-              rel={learning.url ? "noopener noreferrer" : undefined}
-              className={`block p-4 bg-[#f2f3f3] hover:bg-[#fafafa] rounded-lg shadow-md hover:shadow-lg transition-shadow ${
-                learning.url ? 'cursor-pointer' : 'cursor-default'
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <h3 className="text-lg font-semibold">{learning.title}</h3>
-                <span
-                  className={`text-xs px-2 py-1 rounded ${
-                    learning.is_completed
-                      ? 'bg-white text-black'
-                      : 'bg-[#2b2b2a] text-white'
-                  }`}
-                >
-                  {learning.is_completed ? 'Completed' : 'Ongoing'}
-                </span>
-              </div>
-              <p className="text-gray-700 mb-3">{learning.description}</p>
-              {learning.skills && learning.skills.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {learning.skills.map((skill) => (
-                    <span
-                      key={skill.id}
-                      className="text-xs px-2 py-1 rounded bg-gray-200 text-gray-700"
-                    >
-                      {skill.name}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </a>
-          ))}
-        </div>
-      </section>
-        
 
-      {/* Placeholders for other sections */}
-      <section className="text-gray-500 italic">
-        <h2 className="text-2xl font-semibold mb-6">More features coming soon</h2>
-      </section>
+        <section className="site-width pb-12 text-slate-600">
+          <h2 className="eyebrow">More features coming soon</h2>
+        </section>
       </ScrollEffect>
     </main>
   );

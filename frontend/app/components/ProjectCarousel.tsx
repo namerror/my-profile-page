@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import ProjectCard from "./ProjectCard";
 import { ProjectRead } from "../page"
 
@@ -13,6 +13,7 @@ interface ProjectCarouselProps {
 }
 
 export default function ProjectCarousel({ projects, autoplayInterval = 5000, featured = false }: ProjectCarouselProps) {
+  const reduced = useReducedMotion();
   const [page, setPage] = useState(0);
   const [direction, setDirection] = useState(1); // 1 for next page (to the right)
   const [itemsPerPage, setItemsPerPage] = useState(3);
@@ -35,7 +36,8 @@ export default function ProjectCarousel({ projects, autoplayInterval = 5000, fea
 
   const totalPages = Math.ceil(projects.length / itemsPerPage);
   const hasProjects = totalPages > 0;
-  const startIdx = page * itemsPerPage;
+  const currentPage = Math.min(page, Math.max(0, totalPages - 1));
+  const startIdx = currentPage * itemsPerPage;
   const visibleProjects = projects.slice(startIdx, startIdx + itemsPerPage);
 
   const handleNext = useCallback(() => {
@@ -50,12 +52,27 @@ export default function ProjectCarousel({ projects, autoplayInterval = 5000, fea
     setPage((prev) => (prev - 1 + totalPages) % totalPages);
   }
 
-  // Autoplay the slides
+  // Keep the countdown running, but queue at most one advance while reading.
+  const hovering = useRef(false);
+  const focused = useRef(false);
+  const pending = useRef(false);
+  const advanceIfReady = useCallback(() => {
+    if (!pending.current || hovering.current || focused.current) return;
+    pending.current = false;
+    handleNext();
+  }, [handleNext]);
+
   useEffect(() => {
-    if (totalPages <= 1) return;
-    const timer = setInterval(() => handleNext(), autoplayInterval);
-    return () => clearInterval(timer);
-  }, [page, totalPages, autoplayInterval, handleNext])
+    if (reduced || totalPages <= 1) return;
+    const timer = window.setTimeout(() => {
+      pending.current = true;
+      advanceIfReady();
+    }, autoplayInterval);
+    return () => {
+      window.clearTimeout(timer);
+      pending.current = false;
+    };
+  }, [page, totalPages, autoplayInterval, advanceIfReady, reduced]);
 
   if (!hasProjects) {
     return (
@@ -66,9 +83,18 @@ export default function ProjectCarousel({ projects, autoplayInterval = 5000, fea
   }
 
   return (
-    <div className="relative m-1.5">
+    <div className="relative">
       {/* Project cards */}
-      <div className="overflow-hidden p-2 sm:p-5">
+      <div
+        className="overflow-hidden -mx-2 px-2 py-4"
+        onPointerEnter={event => { hovering.current = event.pointerType !== "touch"; }}
+        onPointerLeave={() => { hovering.current = false; advanceIfReady(); }}
+        onFocus={() => { focused.current = true; }}
+        onBlur={event => {
+          focused.current = event.currentTarget.contains(event.relatedTarget);
+          advanceIfReady();
+        }}
+      >
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={page}
@@ -103,7 +129,7 @@ export default function ProjectCarousel({ projects, autoplayInterval = 5000, fea
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.25 }}
+            transition={{ duration: reduced ? 0 : 0.25 }}
             className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
           >
             {visibleProjects.map((project, idx) => (
@@ -114,11 +140,11 @@ export default function ProjectCarousel({ projects, autoplayInterval = 5000, fea
       </div>
 
       {/* Navigation buttons - below the cards */}
-      <div className="flex justify-center items-center gap-4 mt-2 sm:mt-4 md:mt-6"> 
+      <div hidden={totalPages <= 1} className="flex justify-center items-center gap-4 mt-2">
         <button
           onClick={handlePrev}
           aria-label="Previous page"
-          className="text-gray-500 hover:text-black transition bg-white/80 rounded-full p-2 shadow"
+          className="carousel-arrow"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-left-icon lucide-arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
         </button>
@@ -126,28 +152,30 @@ export default function ProjectCarousel({ projects, autoplayInterval = 5000, fea
         {/* Pagination dots with active progress bar */}
         <div className="flex justify-center space-x-2 items-center">
           {Array.from({ length: totalPages }).map((_, i) => {
-            const isActive = i === page;
+            const isActive = i === currentPage;
 
             return (
               <button
                 key={i}
                 onClick={() => setPage(i)}
-                className="relative h-2 w-2 flex items-center justify-center"
+                aria-label={`Page ${i + 1}`}
+                aria-current={isActive ? "page" : undefined}
+                className="relative h-8 flex items-center justify-center"
               >
                 {/* Inactive dot */}
                 {!isActive && (
-                  <div className="h-2 w-2 rounded-full bg-gray-300" />
+                  <div className="h-1 w-3 bg-white/50" />
                 )}
 
                 {/* Active progress bar */}
                 {isActive && (
-                  <div className="h-2 w-6 rounded-full bg-gray-300 overflow-hidden">
+                  <div className="h-1 w-8 bg-white/50 overflow-hidden">
                     <motion.div
                       key={page}  // restart animation every page change
                       initial={{ width: 0 }}
                       animate={{ width: "100%" }}
-                      transition={{ duration: autoplayInterval / 1000, ease: "linear" }}
-                      className="h-full bg-gray-950"
+                      transition={{ duration: reduced ? 0 : autoplayInterval / 1000, ease: "linear" }}
+                      className="h-full bg-white"
                     />
                   </div>
                 )}
@@ -159,7 +187,7 @@ export default function ProjectCarousel({ projects, autoplayInterval = 5000, fea
         <button
           onClick={handleNext}
           aria-label="Next page"
-          className="text-gray-500 hover:text-black transition bg-white/80 rounded-full p-2 shadow"
+          className="carousel-arrow"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-right-icon lucide-arrow-right"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>

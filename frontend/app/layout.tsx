@@ -25,11 +25,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" style={{ colorScheme: 'light' }}>
-      <body className="min-h-screen bg-gray-50 text-gray-900">
+      <body className="min-h-screen">
         <Navbar />
-        <div className="pt-16">
-          {children}
-        </div>
+        {children}
         <SpeedInsights />
       </body>
     </html>

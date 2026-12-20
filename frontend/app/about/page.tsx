@@ -2,8 +2,6 @@ import { markdownToHtml } from "../lib/markdown";
 
 export default async function AboutPage() {
     const aboutMarkdown = `
-# About Me
-
 Welcome to my website! I'm a computer enthusiast currently pursuing my Bachelor's degree in Computer Science at UMass Amherst. 
 
 I started with programming at 11 and I'm still passionate about learning new things in this field. My recent interests include: AI, Blockchain, Game Development, Robotics
@@ -17,8 +15,9 @@ I started this website as a reward system to motivate myself to complete my proj
     const aboutHtml = await markdownToHtml(aboutMarkdown);
 
     return (
-        <main className="max-w-3xl mx-auto p-8">
-            <article className="prose prose-lg prose-indigo" dangerouslySetInnerHTML={{ __html: aboutHtml }} />
+        <main className="editorial about-page">
+            <h1 className="display-title">About <strong>Me</strong></h1>
+            <article className="prose prose-lg reading" dangerouslySetInnerHTML={{ __html: aboutHtml }} />
         </main>
     );
 }
