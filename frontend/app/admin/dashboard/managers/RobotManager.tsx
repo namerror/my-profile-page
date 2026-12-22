@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { upload } from "@vercel/blob/client";
 import { Model } from "@/app/robotics/Gallery";
-import { maxBytes, type Axis, type Robot } from "@/app/robotics/models";
+import { maxBytes, robotExtensions, robotFilename, type Axis, type Robot } from "@/app/robotics/models";
 import { inputClass, labelClass } from "./shared";
 
 const endpoint = "/api/blob/robots";
@@ -42,11 +42,11 @@ export default function RobotManager() {
 
   function selectFile(next: File | null) {
     setReady(false);
-    setAxis("z");
+    setAxis(next && /\.usdz?$/i.test(next.name) ? "y" : "z");
     setSpinning(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    if (next && (!next.size || next.size > maxBytes || !/\.(obj|stl)$/i.test(next.name))) {
+    if (next && (!next.size || next.size > maxBytes || !robotFilename.test(next.name))) {
       setFile(null);
-      setMessage("Choose a non-empty OBJ or STL file up to 25 MB.");
+      setMessage("Choose a non-empty STL, OBJ, USD, or USDZ file up to 25 MB.");
       return;
     }
     setMessage("");
@@ -101,13 +101,13 @@ export default function RobotManager() {
   return (
     <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-xl font-semibold">Robots I’ve worked with</h2>
-      <p className="text-sm text-slate-600">Single-file STL or OBJ geometry, up to 25 MB. Uploads are public immediately and can be downloaded by visitors.</p>
+      <p className="text-sm text-slate-600">Upload a self-contained STL, OBJ, USD, or USDZ file up to 25 MB. Use USDZ to include textures. Published files are public and downloadable.</p>
       <form onSubmit={event => { event.preventDefault(); void publish(event.currentTarget); }}>
         <fieldset disabled={busy || !available} className="space-y-3 disabled:opacity-60">
           <label className={labelClass}>Robot name
             <input name="name" required maxLength={80} pattern="[a-zA-Z0-9 .\-]+" title="Letters, numbers, spaces, periods and hyphens" className={inputClass}/>
           </label>
-          <input aria-label="3D model" type="file" name="model" accept=".stl,.obj" required className={inputClass}
+          <input aria-label="3D model" type="file" name="model" accept={robotExtensions.map(ext => `.${ext}`).join(",")} required className={inputClass}
             onChange={event => selectFile(event.target.files?.[0] ?? null)}/>
           {file && (
             <div className="grid items-center gap-5 rounded-xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
