@@ -192,7 +192,7 @@ async function HomePageContent() {
             </div>
           </div>
           <RoleRotator skills={skills} categories={categories} />
-          <div className="sm:hidden text-sm">Student • Developer • Artist</div>
+          <div className="sm:hidden text-sm">Student • Engineer • Researcher</div>
         </TiltSection>
         <section id="projects" className="project-field scroll-mt-16">
           <Image
