@@ -4,15 +4,44 @@ import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 
 export function dispose(root: T.Object3D) {
+  const textures = new Set<T.Texture>();
   root.traverse(node => {
     if (node instanceof T.Mesh || node instanceof T.Line || node instanceof T.Points) {
       node.geometry.dispose();
-      for (const material of [node.material].flat()) material.dispose();
+      for (const material of [node.material].flat()) {
+        for (const value of Object.values(material)) {
+          if (value instanceof T.Texture) textures.add(value);
+        }
+        material.dispose();
+      }
     }
   });
+  for (const texture of textures) texture.dispose();
 }
 
-export function parseRobot(data: ArrayBuffer, ext: string) {
+async function parseUSD(data: ArrayBuffer) {
+  const { USDLoader } = await import("three/addons/loaders/USDLoader.js");
+  const manager = new T.LoadingManager();
+  manager.setURLModifier(url => {
+    if (!url.startsWith("blob:")) throw new Error("USD textures must be packaged in the USDZ file");
+    return url;
+  });
+  let textureFailed = false;
+  manager.onError = () => { textureFailed = true; };
+  let object: T.Group | undefined;
+  try {
+    const model = await new Promise<T.Group>((resolve, reject) => {
+      object = new USDLoader(manager).parse(data, "", resolve, reject);
+    });
+    if (textureFailed) throw new Error("Could not load USDZ texture");
+    return model;
+  } catch (error) {
+    if (object) dispose(object);
+    throw error;
+  }
+}
+
+export async function parseRobot(data: ArrayBuffer, ext: string) {
   // Check the declared triangle count before STLLoader allocates its buffers.
   if (ext === "stl") {
     const binary = data.byteLength >= 84 && 84 + new DataView(data).getUint32(80, true) * 50 === data.byteLength;
@@ -20,13 +49,15 @@ export function parseRobot(data: ArrayBuffer, ext: string) {
       throw new Error("Invalid STL header");
     }
   }
-  const object = ext === "stl"
-    ? new T.Mesh(new STLLoader().parse(data))
+  const isUSD = ext === "usd" || ext === "usdz";
+  const object = isUSD ? await parseUSD(data)
+    : ext === "stl" ? new T.Mesh(new STLLoader().parse(data))
     : new OBJLoader().parse(new TextDecoder().decode(data));
   let triangles = 0;
   object.traverse(node => {
     if (!(node instanceof T.Mesh)) return;
-    triangles += node.geometry.attributes.position.count / 3;
+    triangles += (node.geometry.index?.count ?? node.geometry.attributes.position?.count ?? 0) / 3;
+    if (isUSD) return;
     for (const material of [node.material].flat()) material.dispose();
     node.material = new T.MeshStandardMaterial({
       color: node.geometry.attributes.color ? 0xffffff : 0x94a7bc,
@@ -39,7 +70,7 @@ export function parseRobot(data: ArrayBuffer, ext: string) {
     dispose(object);
     throw new Error("Empty model");
   }
-  object.position.copy(box.getCenter(new T.Vector3())).negate();
+  object.position.sub(box.getCenter(new T.Vector3()));
   const pivot = new T.Group();
   pivot.add(object);
   pivot.scale.setScalar(1.85 / size);

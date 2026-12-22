@@ -43,8 +43,18 @@ export function Model({ source, name, axis, index, spinning, onReady }: ModelPro
         }
         if (signal.aborted) return;
         const filename = typeof source === "string" ? new URL(source).pathname : source.name;
-        const model = scene.parseRobot(data, filename.split(".").pop()!.toLowerCase());
-        const viewer = scene.galleryView(element, model);
+        const model = await scene.parseRobot(data, filename.split(".").pop()!.toLowerCase());
+        if (signal.aborted) {
+          scene.dispose(model);
+          return;
+        }
+        let viewer: ReturnType<typeof scene.galleryView>;
+        try {
+          viewer = scene.galleryView(element, model);
+        } catch (error) {
+          scene.dispose(model);
+          throw error;
+        }
         let visible = false;
         let playing = false;
         let frame = 0;
